@@ -1,0 +1,30 @@
+# SOURCE: Custom — derived from observed attacker pattern of mass DNS recon
+# CONTEXT: Legitimate nslookup usage is occasional (1-10 queries per session).
+# An attacker performing internal network mapping runs nslookup thousands
+# of times in rapid succession to enumerate all hosts in a subnet or domain.
+# 2700+ nslookup executions in a session is exclusively automated tooling —
+# either a custom script or a recon framework doing internal DNS enumeration.
+# The existing discovery burst rule (threshold=4) catches recon scripts;
+# this rule specifically targets mass automated nslookup sweeps.
+# FALSE POSITIVE: Automated network monitoring tools. Verify parent process.
+title: Mass nslookup DNS Recon - Automated Internal Network Enumeration
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  Extremely high volume of nslookup.exe executions detected in a short
+  time window, consistent with automated DNS-based internal network
+  enumeration. Attackers use mass nslookup to map all hostnames in a
+  domain prior to lateral movement — identifying servers, DCs, and
+  high-value targets. Thousands of nslookup calls in minutes indicates
+  a script or tool, not manual administrative activity.
+severity: high
+confidence: 0.91
+technique: T1018
+mitre: Discovery
+conditions:
+  - field: Image
+    ends_with_any:
+      - "\\nslookup.exe"
+  - field: count_in_window
+    greater_than: 50
+    window_seconds: 300

@@ -1,0 +1,45 @@
+# SOURCE: SigmaHQ proc_creation_win_winrm_execution.yml
+#         Custom: wsmprovhost.exe as lateral movement execution parent
+# CONTEXT: wsmprovhost.exe is the WinRM (Windows Remote Management) host
+# process. It is the parent of any commands run via Invoke-Command,
+# Enter-PSSession, or evil-winrm from a remote machine.
+# Legitimate wsmprovhost.exe children are limited to administrative tasks.
+# Attacker-driven WinRM sessions spawn cmd.exe, powershell.exe, or
+# offensive tools directly under wsmprovhost.exe.
+# 1000+ wsmprovhost.exe instances indicates sustained automated WinRM
+# execution — a strong indicator of remote command execution over WinRM.
+# FALSE POSITIVE: Legitimate remote PS sessions from admin workstations.
+# Correlate with source IP and time of day.
+title: WinRM Remote Execution via wsmprovhost.exe
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  wsmprovhost.exe (WinRM Provider Host) spawned a child process, indicating
+  remote command execution via Windows Remote Management (WinRM). Attackers
+  use WinRM/evil-winrm for lateral movement as it is a built-in Windows
+  protocol that bypasses many network controls. The parent wsmprovhost.exe
+  confirms commands originated from a remote source, not a local session.
+  High volume of wsmprovhost.exe instances confirms automated/sustained
+  remote execution — not manual administration.
+severity: high
+confidence: 0.88
+technique: T1021.006
+mitre: Lateral Movement
+conditions:
+  - field: ParentImage
+    contains_any:
+      - "\\wsmprovhost.exe"
+  - field: Image
+    contains_any:
+      - "\\cmd.exe"
+      - "\\powershell.exe"
+      - "\\pwsh.exe"
+      - "\\wscript.exe"
+      - "\\cscript.exe"
+      - "\\mshta.exe"
+      - "\\rundll32.exe"
+      - "\\regsvr32.exe"
+      - "\\certutil.exe"
+      - "\\bitsadmin.exe"
+      - "\\net.exe"
+      - "\\whoami.exe"

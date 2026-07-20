@@ -1,0 +1,28 @@
+# SOURCE: Custom — PSEXESVC.exe detection via PowerShell Script Block logging
+# CONTEXT: When EID 4688 (process creation auditing) is disabled by the attacker,
+# PSEXESVC.exe execution may still appear in PowerShell Script Block logs (EID 4104)
+# if the attacker used PowerShell remoting or scripts to invoke PsExec commands.
+# References to PSEXESVC or psexec in ScriptBlockText confirm PsExec was scripted
+# or explicitly called from a PowerShell context — a strong lateral movement indicator.
+# FALSE POSITIVE: IT admin scripts invoking PsExec remotely for legitimate management.
+title: PsExec Execution Reference in PowerShell Script Block (EID 4104)
+event_id: "4104"
+event_ids: ["4104"]
+description: >
+  PowerShell Script Block logging (EID 4104) captured a reference to PSEXESVC.exe
+  or psexec in executed script content. This indicates PsExec was invoked from a
+  PowerShell context — either directly or as part of an attacker-controlled
+  remote session. When process creation auditing (EID 4688) is disabled, this
+  is the primary remaining detection vector for PsExec-based lateral movement.
+severity: high
+confidence: 0.82
+technique: T1569.002
+mitre: Lateral Movement
+conditions:
+  - field: ScriptBlockText
+    contains_any:
+      - "PSEXESVC"
+      - "psexesvc"
+      - "psexec"
+      - "PsExec"
+      - "PSEXEC"

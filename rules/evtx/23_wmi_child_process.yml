@@ -1,0 +1,27 @@
+title: Suspicious WmiPrvSE Child Process
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  WmiPrvSE.exe spawned a child process. Attackers use WMI for lateral movement
+  and remote execution. A child process from WmiPrvSE is a strong indicator of
+  WMI-based lateral movement (Invoke-WMIMethod, wmiexec, CobaltStrike WMI).
+severity: high
+confidence: 0.82
+technique: T1047
+mitre: Execution
+conditions:
+  - field: ParentImage
+    contains_any:
+      - "WmiPrvSE.exe"
+      - "wmiprvse.exe"
+  - field: Image
+    not_contains_any:
+      - "WmiPrvSE.exe"
+      - "wmiprvse.exe"
+      - "WerFault.exe"
+      - "msiexec.exe"
+      - "scrcons.exe"
+      - "unsecapp.exe"
+      - "SearchIndexer.exe"
+      - "wmiadap.exe"
+      - "svchost.exe"

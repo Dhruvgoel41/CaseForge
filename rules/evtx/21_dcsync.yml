@@ -1,0 +1,28 @@
+---
+title: DCSync Attack Detected
+event_id: "4662"
+description: >
+  Directory replication rights (DS-Replication-Get-Changes /
+  DS-Replication-Get-Changes-All) accessed by a non-machine
+  account. DCSync lets an attacker replicate password hashes
+  from a Domain Controller without code execution on the DC.
+  Requires: "Audit Directory Service Access" policy enabled.
+  GUID filtering eliminates false positives from normal LDAP
+  queries, Group Policy processing, and Exchange operations.
+severity: critical
+confidence: 0.90
+technique: T1003.006
+mitre: Credential Access
+conditions:
+  - field: SubjectUserName
+    not_ends_with: "$"
+    not_empty: true
+    not_in:
+      - SYSTEM
+      - LOCAL SERVICE
+      - NETWORK SERVICE
+  - field: Properties
+    contains_any:
+      - "1131f6aa-9c07-11d1-f79f-00c04fc2dcd2"
+      - "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"
+      - "89e95b76-444d-4c62-991a-0facbeda640c"

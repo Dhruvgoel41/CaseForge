@@ -1,0 +1,40 @@
+# SOURCE: SigmaHQ posh_ps_susp_remove_item.yml
+#         Custom: Invoke-Expression combined with file deletion
+# CONTEXT: Attackers delete their tools after use to remove forensic evidence.
+# Using PowerShell Remove-Item (or del/erase/rd) to delete executables,
+# XML configs, and license files in a single script is a cleanup pattern.
+# Combining Invoke-Expression (code execution) with Remove-Item in the same
+# script block is particularly suspicious — execute-then-delete pattern.
+# This was observed in the case of svhost.exe + svhost.xml + svhost.lic
+# deletion after tool usage.
+# FALSE POSITIVE: Legitimate scripts that install-then-clean temp files.
+# Check the file paths being deleted — system paths are always suspicious.
+title: Anti-Forensic Tool Cleanup - PowerShell File Deletion of Executables
+event_id: "4104"
+description: >
+  PowerShell script block contains file deletion commands (Remove-Item, del,
+  erase) targeting executable or tool-related files (.exe, .xml, .lic, .bat).
+  This is the attacker cleanup pattern — tools are deleted after use to
+  destroy forensic evidence. Combined with Invoke-Expression, it indicates
+  execute-then-delete behaviour, a strong indicator of a sophisticated actor
+  deliberately covering their tracks.
+severity: high
+confidence: 0.86
+technique: T1070.004
+mitre: Defense Evasion
+conditions:
+  - field: ScriptBlockText
+    contains_any:
+      - "Remove-Item"
+      - "ri "
+      - "del "
+      - "erase "
+      - "rm "
+  - field: ScriptBlockText
+    contains_any:
+      - ".exe"
+      - ".xml"
+      - ".lic"
+      - ".bat"
+      - ".ps1"
+      - ".dll"

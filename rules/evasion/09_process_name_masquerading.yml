@@ -1,0 +1,36 @@
+# SOURCE: SigmaHQ proc_creation_win_susp_process_masquerading.yml
+#         Custom: svhost.exe typosquatting svchost.exe
+# CONTEXT: svchost.exe (Service Host) is a critical Windows system process.
+# Attackers name their malware svhost.exe (missing 'c') to blend into
+# process lists at a glance. This is a classic masquerading technique —
+# the single-character difference is invisible to a casual observer.
+# Other common typosquats: scvhost, svch0st, lsas.exe (vs lsass.exe).
+# Legitimate Windows binaries NEVER use these names.
+# This rule has near-zero false positive rate — these names do not exist
+# in any legitimate Windows installation.
+# FALSE POSITIVE: None expected. Any hit should be treated as confirmed malware.
+title: Process Name Masquerading - svhost.exe Typosquatting svchost.exe
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  A process named svhost.exe was executed — a single-character typosquat
+  of the legitimate Windows svchost.exe (Service Host). Attackers use this
+  masquerading technique to hide malware in process lists. svhost.exe does
+  not exist in any legitimate Windows installation. The binary may be placed
+  in non-standard paths (C:\backup\, C:\temp\, user profile directories)
+  to further evade detection.
+  Near-zero false positive rate — treat any hit as confirmed malware.
+severity: critical
+confidence: 0.99
+technique: T1036.005
+mitre: Defense Evasion
+conditions:
+  - field: Image
+    contains_any:
+      - "\\svhost.exe"
+      - "\\scvhost.exe"
+      - "\\svch0st.exe"
+      - "\\lsas.exe"
+      - "\\csrss32.exe"
+      - "\\spoolsrv.exe"
+      - "\\lssas.exe"

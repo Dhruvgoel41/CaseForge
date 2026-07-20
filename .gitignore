@@ -1,0 +1,13 @@
+.env
+.venv/
+uploads/
+rca_memory/
+__pycache__/
+*.pyc
+*.pyo
+chainsaw/chainsaw
+chainsaw/*.tar.gz
+sigma-rules/
+*.evtx
+*.log
+*.json.bak

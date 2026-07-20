@@ -1,0 +1,37 @@
+# SOURCE: Custom — ADRecon output artifact detection
+# CONTEXT: ADRecon generates structured output files: CSV, XML, and XLSX
+# reports named with predictable patterns (ADRecon-Report, domain trusts,
+# GPO reports, LAPS, BitLocker recovery keys). Detecting these file
+# creation artifacts catches ADRecon execution even when the process
+# itself is renamed or run from a non-standard path.
+# These file patterns do not appear in normal Windows operation.
+# BitLocker recovery key CSVs and LAPS password CSVs are especially
+# sensitive — their presence as output files confirms credential harvesting.
+# FALSE POSITIVE: Authorized AD auditing tools may produce similar reports.
+# Verify against approved audit schedule.
+title: ADRecon Output File Artifacts - Active Directory Data Harvested
+event_id: "4104"
+description: >
+  PowerShell script block references file paths or names consistent with
+  ADRecon report output artifacts. ADRecon generates CSV/XML files for
+  every AD object class (Trusts, GPOs, LAPS, BitLocker, DNS, Users).
+  Detection of these output artifact names confirms AD data collection
+  occurred, even if the ADRecon process itself was renamed.
+  BitLocker recovery key and LAPS password output is especially critical.
+severity: critical
+confidence: 0.95
+technique: T1087.002
+mitre: Discovery
+conditions:
+  - field: ScriptBlockText
+    contains_any:
+      - "ADRecon-Report"
+      - "BitLocker"
+      - "LAPS"
+      - "Get-ADRECON"
+      - "GPO-Report"
+      - "Trusts.csv"
+      - "Domains.csv"
+      - "DCs.csv"
+      - "Users.csv"
+      - "Get-ADRExcelComOb"

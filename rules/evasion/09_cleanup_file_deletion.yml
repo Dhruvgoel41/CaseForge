@@ -1,0 +1,33 @@
+# SOURCE: Custom — Attacker cleanup via PowerShell file deletion commands
+# CONTEXT: After completing their objectives, attackers delete tools, logs,
+# and artifacts to hinder forensic investigation. PowerShell Remove-Item,
+# cmd del, and rd /s are the primary cleanup mechanisms.
+# In a post-exploitation context, Remove-Item targeting scripts, executables,
+# or specific directories is a strong indicator of cleanup activity.
+# FALSE POSITIVE: Legitimate administration scripts that clean temp files.
+# Correlate with the specific path being deleted and the executing account.
+title: Attacker Cleanup - File/Evidence Deletion via Script
+event_id: "4104"
+event_ids: ["4104", "4688", "1"]
+description: >
+  PowerShell or command-line evidence of file deletion was observed.
+  Attackers use Remove-Item, del, and rd to destroy their tools and evidence
+  after completing objectives. This is a Defense Evasion behavior — the goal
+  is to remove traces of the attack from the filesystem before responders
+  investigate. Occurring after other attack stages, this often marks the
+  end of the active intrusion phase.
+severity: medium
+confidence: 0.72
+technique: T1070.004
+mitre: Defense Evasion
+conditions:
+  - field: ScriptBlockText
+    contains_any:
+      - "Remove-Item"
+      - "Remove-Item -Force"
+      - "rm -Force"
+      - "-Recurse -Force"
+      - "del /f /q"
+      - "del /s /q"
+      - "rd /s /q"
+      - "rmdir /s"

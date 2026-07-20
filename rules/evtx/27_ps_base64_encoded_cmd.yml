@@ -1,0 +1,29 @@
+title: Base64 Encoded PowerShell Command via Process Creation
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  PowerShell launched with -EncodedCommand (-enc) flag to execute a base64
+  encoded payload. Standard attacker technique to bypass command-line logging
+  and AV. Used by Metasploit, CobaltStrike, and most PowerShell-based malware.
+severity: high
+confidence: 0.85
+technique: T1059.001
+mitre: Execution
+conditions:
+  - field: Image
+    contains_any:
+      - "powershell.exe"
+      - "pwsh.exe"
+  - field: CommandLine
+    contains_any:
+      - " -enc "
+      - " -EncodedCommand "
+      - " -encodedcommand "
+  - field: CommandLine
+    contains_any:
+      - "-nop"
+      - "-noprofile"
+      - "-w hidden"
+      - "-windowstyle hidden"
+      - "-noni"
+      - "bypass"

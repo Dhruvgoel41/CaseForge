@@ -1,0 +1,38 @@
+# SOURCE: SigmaHQ proc_creation_win_netsh_fw_add_rule.yml
+#         Custom: firewall allow rule for attacker-deployed tools
+# CONTEXT: Attackers add Windows Firewall allow rules for their backdoors
+# to ensure C2 traffic is not blocked by the host firewall.
+# netsh advfirewall firewall add rule with an action=allow for a program
+# path outside of standard Windows or Program Files directories is a
+# strong indicator of attacker-added persistence for C2 tools.
+# This was observed with wvspbind.exe — a mesh agent that required a
+# firewall exception to communicate with the attacker's C2 infrastructure.
+# FALSE POSITIVE: IT software deployment adding legitimate firewall rules.
+# Verify the program path is a known, approved application.
+title: Windows Firewall Rule Added for Suspicious Program (C2 Backdoor Persistence)
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  netsh.exe was used to add a Windows Firewall allow rule for a program,
+  consistent with an attacker enabling inbound/outbound connectivity for
+  a backdoor or C2 agent. Legitimate software installations use Windows
+  Installer or Group Policy for firewall rules — direct netsh firewall
+  rule creation by an attacker allows a backdoor to communicate without
+  firewall interference. Correlate the program path with known software.
+severity: high
+confidence: 0.87
+technique: T1562.004
+mitre: Defense Evasion
+conditions:
+  - field: Image
+    ends_with_any:
+      - "\\netsh.exe"
+  - field: CommandLine
+    contains_any:
+      - "advfirewall firewall add rule"
+      - "firewall add rule"
+  - field: CommandLine
+    contains_any:
+      - "action=allow"
+      - "action=Allow"
+      - "program="

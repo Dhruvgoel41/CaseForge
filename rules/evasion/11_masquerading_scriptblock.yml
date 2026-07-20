@@ -1,0 +1,29 @@
+# SOURCE: Custom — svhost.exe / process name masquerading detection via PowerShell Script Block
+# CONTEXT: When an attacker executes svhost.exe (svchost.exe typosquat) via a PowerShell
+# remoting session, the invocation appears in EID 4104 ScriptBlockText even when EID 4688
+# process creation auditing is disabled. The attacker may also explicitly reference the
+# masqueraded binary in a PowerShell loader, dropper, or lateral movement script.
+# svhost.exe does NOT exist in any legitimate Windows installation.
+# FALSE POSITIVE: None expected — treat any hit as confirmed malware.
+title: Process Name Masquerading Reference in PowerShell Script Block (EID 4104)
+event_id: "4104"
+event_ids: ["4104"]
+description: >
+  PowerShell Script Block logging (EID 4104) captured a reference to svhost.exe or another
+  typosquatted system process name. Attackers name malware to resemble legitimate Windows
+  processes (svhost vs svchost) to evade casual inspection. Their appearance in EID 4104
+  script blocks confirms the attacker executed or referenced these binaries from a
+  PowerShell context. This is the primary detection vector when EID 4688 is disabled.
+  Near-zero false positive rate — treat any hit as confirmed malware.
+severity: critical
+confidence: 0.97
+technique: T1036.005
+mitre: Defense Evasion
+conditions:
+  - field: ScriptBlockText
+    contains_any:
+      - "svhost.exe"
+      - "svhost"
+      - "scvhost.exe"
+      - "svch0st.exe"
+      - "lsas.exe"

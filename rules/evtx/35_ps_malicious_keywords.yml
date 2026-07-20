@@ -1,0 +1,25 @@
+title: Malicious PowerShell Keywords in Script Block
+event_id: "4104"
+description: >
+  PowerShell script block contains keywords associated with offensive tooling
+  and post-exploitation frameworks including Mimikatz, Empire, BloodHound,
+  and credential harvesting functions.
+severity: high
+confidence: 0.85
+technique: T1059.001
+mitre: Execution
+conditions:
+  - field: ScriptBlockText
+    contains_any:
+      - "Invoke-Mimikatz"
+      - "Invoke-BloodHound"
+      - "Invoke-SharpHound"
+      - "Invoke-Kerberoast"
+      - "Invoke-DCSync"
+      - "sekurlsa"
+      - "logonpasswords"
+      - "DumpCreds"
+      - "Add-Exfiltration"
+      - "Out-Minidump"
+      - "PowerSploit"
+      - "PowerView"

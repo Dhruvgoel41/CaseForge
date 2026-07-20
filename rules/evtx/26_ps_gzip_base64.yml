@@ -1,0 +1,19 @@
+title: PowerShell Gzip+Base64 Obfuscated Payload
+event_id: "4104"
+description: >
+  PowerShell script uses FromBase64String combined with GzipStream to decompress
+  and execute an obfuscated payload. This is a common obfuscation technique used
+  by CobaltStrike, Metasploit, and PowerShell Empire stagers to evade AV.
+severity: high
+confidence: 0.87
+technique: T1027
+mitre: Defense Evasion
+conditions:
+  - field: ScriptBlockText
+    contains_any:
+      - "FromBase64String"
+  - field: ScriptBlockText
+    contains_any:
+      - "GzipStream"
+      - "gzipstream"
+      - "IO.Compression"

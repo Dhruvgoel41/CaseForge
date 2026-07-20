@@ -1,0 +1,31 @@
+# SOURCE: SigmaHQ proc_creation_win_sysinternals_psexec.yml
+#         Custom: PSEXESVC.exe process execution detection
+# CONTEXT: PSEXESVC.exe is the server-side service binary that PsExec
+# installs on the remote target machine. Its presence as a running process
+# (not just a service registration) confirms PsExec was actively used for
+# remote command execution. The existing rule (EID 7045) catches service
+# installation; this rule catches the process actually running.
+# PSEXESVC.exe has no legitimate reason to be in Windows\Temp or
+# non-standard paths — legitimate PsExec installs to System32.
+# FALSE POSITIVE: Legitimate PsExec usage by IT administrators.
+# Correlate with source IP and whether the action was authorized.
+title: PsExec Service Binary Execution (PSEXESVC.exe Active)
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  PSEXESVC.exe (PsExec service binary) was observed as a running process,
+  confirming PsExec was used for remote command execution on this system.
+  PsExec is a Sysinternals tool commonly abused for lateral movement —
+  it executes commands remotely via the ADMIN$ share without requiring
+  additional software. The server-side PSEXESVC.exe confirms this system
+  was a target of remote PsExec execution.
+severity: high
+confidence: 0.85
+technique: T1569.002
+mitre: Lateral Movement
+conditions:
+  - field: Image
+    contains_any:
+      - "\\PSEXESVC.exe"
+      - "\\psexesvc.exe"
+      - "PSEXESVC"

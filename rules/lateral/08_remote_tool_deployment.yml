@@ -1,0 +1,29 @@
+# SOURCE: Custom — Remote tool deployment via suspicious short-name binaries
+# CONTEXT: Attackers frequently deploy custom tools with short, innocuous
+# names (w.exe, wvspbind.exe, a.exe, svc.exe) to blend into process lists.
+# These are not Windows system binaries. Their presence in process creation
+# logs — especially from user-writable paths or spawned by remote execution
+# parents (wsmprovhost.exe, PSEXESVC.exe) — confirms attacker tool deployment.
+# wvspbind.exe specifically has been observed in lateral movement toolkits
+# for remote binding/port-forwarding operations.
+# FALSE POSITIVE: Extremely rare. Verify with IT against known-good software list.
+title: Remote Tool Deployment - Suspicious Short-Name Binary Execution
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  A process with a suspicious short or non-standard binary name was executed.
+  Attackers deploy remote access tools, port forwarders, and custom payloads
+  with short names (w.exe, wvspbind.exe) to avoid detection. These binaries
+  have no legitimate Windows function and their execution — especially under
+  remote execution parents — confirms attacker tool deployment.
+  Correlate with parent process and source IP to confirm lateral movement context.
+severity: high
+confidence: 0.87
+technique: T1570
+mitre: Lateral Movement
+conditions:
+  - field: Image
+    contains_any:
+      - "\\w.exe"
+      - "\\wvspbind.exe"
+      - "\\wvsppbind.exe"

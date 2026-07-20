@@ -1,0 +1,37 @@
+# SOURCE: Custom — RDP Interactive Logon Success detection
+# CONTEXT: Windows EID 4624 LogonType=10 (RemoteInteractive) means a user
+# authenticated via Remote Desktop Protocol. Unlike Type 3 (network) logons
+# used by file-share access or PsExec, Type 10 creates a full interactive
+# desktop session. Every Type 10 logon by a non-machine account during an
+# incident is direct evidence the attacker had GUI access to that machine.
+# FALSE POSITIVE: Legitimate IT remote administration via RDP.
+# Correlate with source IP and business hours to distinguish admin use.
+title: RDP Successful Interactive Logon (Type 10) - Remote Desktop Access Confirmed
+event_id: "4624"
+description: >
+  A successful Remote Desktop (RDP) logon was recorded (LogonType=10,
+  RemoteInteractive). Type 10 logons confirm the user gained a full
+  interactive GUI session on the target machine via RDP. During an attack,
+  every Type 10 logon represents the attacker having direct desktop control.
+  The source IP and account in the forensic fields identify who connected
+  and from where.
+severity: high
+confidence: 0.82
+technique: T1021.001
+mitre: Lateral Movement
+conditions:
+  - field: LogonType
+    equals: "10"
+  - field: TargetUserName
+    not_ends_with: "$"
+    not_empty: true
+    not_in:
+      - ANONYMOUS LOGON
+      - LOCAL SERVICE
+      - NETWORK SERVICE
+      - SYSTEM
+      - DWM-1
+      - DWM-2
+      - DWM-3
+      - UMFD-0
+      - UMFD-1

@@ -1,0 +1,15 @@
+title: PowerShell Get-Process LSASS - Credential Dumping
+event_id: "4104"
+description: >
+  PowerShell script block contains Get-Process targeting lsass.
+  Attackers use Get-Process lsass to obtain the PID before dumping memory
+  via .NET reflection or comsvcs.dll MiniDump calls.
+severity: critical
+confidence: 0.91
+technique: T1003.001
+mitre: Credential Access
+conditions:
+  - field: ScriptBlockText
+    contains_all:
+      - "Get-Process"
+      - "lsass"

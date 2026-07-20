@@ -1,0 +1,21 @@
+# SOURCE: Custom — TerminalServices-LocalSessionManager EID 21/22 (RDP Logon)
+# CONTEXT: EID 21 is generated when an RDP session is successfully established.
+# Unlike Security.evtx EID 4624, this log survives even when the Security log
+# is cleared by an attacker, making it a resilient source for RDP tracking.
+# The User and Address fields identify who connected and from where.
+# FALSE POSITIVE: All legitimate RDP sessions. Correlate with working hours
+# and authorized user list.
+title: RDP Session Logon - TerminalServices Local Session Manager (EID 21)
+event_id: "21"
+event_ids: ["21", "22"]
+description: >
+  A Remote Desktop Protocol (RDP) session was successfully established (EID 21
+  from TerminalServices-LocalSessionManager). This log captures the connecting
+  user and source IP address and persists even when Security.evtx is cleared,
+  making it a critical forensic artifact. Correlate User and Address with
+  authorized access records and the attack timeline.
+severity: medium
+confidence: 0.70
+technique: T1021.001
+mitre: Lateral Movement
+conditions: []

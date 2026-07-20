@@ -1,0 +1,26 @@
+title: Non-Interactive Hidden PowerShell Execution
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  PowerShell launched with -NonInteractive, -WindowStyle Hidden, and -NoProfile
+  flags combined. This combination is the standard signature of malicious
+  PowerShell stagers and backdoors running in the background silently.
+severity: high
+confidence: 0.83
+technique: T1059.001
+mitre: Execution
+conditions:
+  - field: Image
+    contains_any:
+      - "powershell.exe"
+      - "pwsh.exe"
+  - field: CommandLine
+    contains_any:
+      - "-noni"
+      - "-NonInteractive"
+  - field: CommandLine
+    contains_any:
+      - "-w hidden"
+      - "-WindowStyle Hidden"
+      - "-windowstyle hidden"
+      - "-w h"

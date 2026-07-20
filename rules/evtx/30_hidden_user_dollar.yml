@@ -1,0 +1,14 @@
+title: Hidden Local User Created with Dollar Sign
+event_id: "4720"
+description: >
+  A new user account was created with a name ending in '$' to hide it from
+  standard user enumeration tools. This is a persistence technique used by
+  attackers to create backdoor accounts that are invisible in net user output.
+severity: high
+confidence: 0.88
+technique: T1136.001
+mitre: Persistence
+conditions:
+  - field: TargetUserName
+    ends_with_any:
+      - "$"

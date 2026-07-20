@@ -1,0 +1,29 @@
+---
+title: PowerShell Script Block Logged
+event_id: "4104"
+description: PowerShell script block containing offensive or evasion keywords
+conditions:
+  - field: ScriptBlockText
+    contains_any:
+      - "Invoke-Mimikatz"
+      - "Invoke-Expression"
+      - "IEX("
+      - "DownloadString"
+      - "DownloadFile"
+      - "Net.WebClient"
+      - "-enc "
+      - "-EncodedCommand"
+      - "FromBase64String"
+      - "Invoke-Shellcode"
+      - "Get-Keystrokes"
+      - "Get-GPPPassword"
+      - "Set-MpPreference -DisableRealtimeMonitoring"
+      - "Add-MpPreference -ExclusionPath"
+      - "bypass"
+      - "Reflection.Assembly"
+      - "AmsiUtils"
+      - "amsiInitFailed"
+severity: high
+confidence: 0.85
+technique: T1059.001
+mitre: Execution

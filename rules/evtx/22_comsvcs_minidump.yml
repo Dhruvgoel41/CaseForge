@@ -1,0 +1,19 @@
+title: LSASS Dump via Comsvcs.dll MiniDump
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  Attacker used rundll32 to call comsvcs.dll MiniDump to dump LSASS memory.
+  This is a living-off-the-land technique to dump credentials without dropping
+  Mimikatz on disk. Seen in ransomware pre-deployment and APT credential theft.
+severity: critical
+confidence: 0.93
+technique: T1003.001
+mitre: Credential Access
+conditions:
+  - field: CommandLine
+    contains_any:
+      - "comsvcs.dll"
+  - field: CommandLine
+    contains_any:
+      - "MiniDump"
+      - "minidump"

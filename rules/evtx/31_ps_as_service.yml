@@ -1,0 +1,15 @@
+title: PowerShell Installed as a Windows Service
+event_id: "7045"
+description: >
+  A new Windows service was installed with PowerShell as the service binary.
+  Attackers register PowerShell-based payloads as services for persistence
+  and SYSTEM-level execution. Used by Metasploit psexec module and similar tools.
+severity: critical
+confidence: 0.92
+technique: T1543.003
+mitre: Persistence
+conditions:
+  - field: ServiceFileName
+    contains_any:
+      - "powershell"
+      - "pwsh"

@@ -1,0 +1,24 @@
+---
+title: After Hours Admin Privilege Assignment
+event_id: "4672"
+description: >
+  Admin privilege assigned outside business hours with a burst of
+  more than 10 events in 5 minutes — distinguishes attackers from
+  single admin logins or remote-work sessions.
+conditions:
+  - field: SubjectUserName
+    not_in:
+      - SYSTEM
+      - LOCAL SERVICE
+      - NETWORK SERVICE
+    not_ends_with: "$"
+    not_empty: true
+  - field: count_in_window
+    greater_than: 10
+    window_seconds: 300
+  - field: hour
+    outside_business_hours: true
+severity: medium
+confidence: 0.65
+technique: T1078
+mitre: Privilege Escalation

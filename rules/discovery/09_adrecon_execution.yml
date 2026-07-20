@@ -1,0 +1,34 @@
+# SOURCE: SigmaHQ proc_creation_win_hktl_adrecon.yml
+#         Custom: ADRecon PowerShell module detection via script block logging
+# CONTEXT: ADRecon is an Active Directory reconnaissance framework that
+# harvests domain info (users, groups, GPOs, trusts, LAPS, BitLocker keys,
+# DNS, ACLs) into structured CSV/XML/XLSX reports. Its presence on a
+# non-pentest system is a definitive attacker indicator — it is exclusively
+# an offensive tool used for pre-lateral-movement AD mapping.
+# FALSE POSITIVE: Authorized penetration tests only.
+# FIX: Conditions changed from AND to CommandLine-only. ADRecon is almost
+# always launched as "powershell.exe -File ADRecon.ps1" so Image=powershell.exe
+# never matched the old Image condition, causing the rule to silently miss detections.
+title: ADRecon Active Directory Reconnaissance Tool Execution
+event_id: "4688"
+event_ids: ["4688", "1", "4104"]
+description: >
+  ADRecon (Active Directory Reconnaissance) tool was executed. This tool
+  harvests the entire Active Directory environment — users, groups, GPOs,
+  trusts, LAPS passwords, BitLocker recovery keys, DNS records — into
+  CSV/XML reports. Used by attackers immediately before lateral movement
+  to Domain Admin to map the shortest privilege escalation path.
+  Detected via CommandLine (covers powershell.exe -File ADRecon.ps1) and
+  PowerShell script block logging.
+severity: critical
+confidence: 0.97
+technique: T1087.002
+mitre: Discovery
+conditions:
+  - field: CommandLine
+    contains_any:
+      - "ADRecon"
+      - "adrecon"
+      - "recon.ps1"
+      - "ADRecon-Report"
+      - "ADRecon.ps1"

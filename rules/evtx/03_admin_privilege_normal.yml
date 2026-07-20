@@ -1,0 +1,18 @@
+---
+title: Admin Privilege Assignment During Business Hours
+event_id: "4672"
+description: Admin privilege assigned during business hours
+conditions:
+  - field: SubjectUserName
+    not_in:
+      - SYSTEM
+      - LOCAL SERVICE
+      - NETWORK SERVICE
+    not_ends_with: "$"
+    not_empty: true
+  - field: hour
+    within_business_hours: true
+severity: low
+confidence: 0.2
+technique: T1078
+mitre: Privilege Escalation

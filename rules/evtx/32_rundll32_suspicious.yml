@@ -1,0 +1,23 @@
+title: Suspicious Rundll32 Execution
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  Rundll32.exe executed with suspicious arguments used in living-off-the-land
+  attacks. Common abuse cases include comsvcs.dll for LSASS dumping,
+  javascript/vbscript execution, and DLL sideloading.
+severity: medium
+confidence: 0.75
+technique: T1218.011
+mitre: Defense Evasion
+conditions:
+  - field: Image
+    contains_any:
+      - "rundll32.exe"
+  - field: CommandLine
+    contains_any:
+      - "javascript:"
+      - "vbscript:"
+      - "comsvcs"
+      - "pcwutl.dll"
+      - "url.dll"
+      - "advpack.dll"

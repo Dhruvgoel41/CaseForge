@@ -1,0 +1,21 @@
+title: User Added to Local Administrators Group
+event_id: "4732"
+description: >
+  A user account was added to the local Administrators group.
+  Attackers add compromised accounts to Administrators for persistence
+  and privilege escalation after initial access.
+severity: high
+confidence: 0.85
+technique: T1098
+mitre: Persistence
+conditions:
+  - field: TargetUserName
+    contains_any:
+      - "Administrators"
+      - "administrators"
+  - field: SubjectUserName
+    not_ends_with: "$"
+    not_in:
+      - SYSTEM
+      - LOCAL SERVICE
+      - NETWORK SERVICE

@@ -1,0 +1,43 @@
+# SOURCE: Custom — derived from observed wvspbind.exe / MeshCentral agent
+#         SigmaHQ proc_creation_win_susp_remote_access_tools.yml
+# CONTEXT: wvspbind.exe is a WebRTC/mesh-based remote access agent
+# (associated with MeshCentral or similar mesh networking tools).
+# Attackers deploy these as backdoors because they use legitimate
+# WebRTC/HTTPS traffic that blends with normal web traffic and
+# bypasses traditional C2 detection. The agent persists as a service
+# and communicates with attacker-controlled mesh servers.
+# w.exe is a common short-name dropper or loader used as a staging binary.
+# Firewall rule addition for these tools confirms the attacker modified
+# host firewall to ensure C2 connectivity.
+# FALSE POSITIVE: Legitimate remote management software (MeshCentral deployed
+# by IT). Verify against approved software inventory.
+title: Mesh Agent or Rogue Remote Access Tool Deployment
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  A mesh-based remote access agent (wvspbind.exe or similar WebRTC/mesh tool)
+  or a suspicious short-named executable (w.exe) was executed. These tools
+  are used as backdoors — they establish persistent C2 channels using
+  WebRTC or HTTPS that bypass traditional network controls.
+  Deployment outside of approved software management processes indicates
+  attacker-installed remote access tooling. Correlate with firewall rule
+  additions (netsh advfirewall) which attackers add to ensure connectivity.
+severity: critical
+confidence: 0.93
+technique: T1219
+mitre: Command and Control
+conditions:
+  - field: Image
+    contains_any:
+      - "\\wvspbind.exe"
+      - "\\wvspbind"
+      - "\\meshagent"
+      - "\\MeshAgent"
+      - "\\MeshCentral"
+      - "\\w.exe"
+  - field: CommandLine
+    contains_any:
+      - "wvspbind"
+      - "meshagent"
+      - "MeshAgent"
+      - "MeshCentral"

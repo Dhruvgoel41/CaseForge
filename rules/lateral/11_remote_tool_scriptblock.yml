@@ -1,0 +1,30 @@
+# SOURCE: Custom — Remote tool (w.exe, wvspbind.exe) detection via PowerShell Script Block logging
+# CONTEXT: Attackers deploying short-name tools (w.exe, wvspbind.exe) via remote PowerShell
+# sessions (WinRM/evil-winrm) will have their commands captured in EID 4104 ScriptBlockText
+# even when EID 4688 process auditing is disabled. The attacker directly invokes these tools
+# from a PowerShell remoting session, making ScriptBlockText the forensic record of execution.
+# wvspbind.exe is a port-forwarding/binding tool; w.exe is a minimalist remote access wrapper.
+# Execution via PowerShell confirmed the attacker operated within a PS remoting context.
+# FALSE POSITIVE: None expected — these binaries have no legitimate Windows function.
+title: Remote Tool Deployment Reference in PowerShell Script Block (EID 4104)
+event_id: "4104"
+event_ids: ["4104"]
+description: >
+  PowerShell Script Block logging (EID 4104) captured a reference to w.exe, wvspbind.exe,
+  or related attacker-deployed short-name tools. These binaries have no legitimate Windows
+  function and their appearance in PowerShell script blocks confirms the attacker directly
+  invoked them through a PowerShell remoting session. This is the primary detection vector
+  when EID 4688 process creation auditing has been disabled by the attacker.
+severity: high
+confidence: 0.90
+technique: T1570
+mitre: Lateral Movement
+conditions:
+  - field: ScriptBlockText
+    contains_any:
+      - "\\w.exe"
+      - "w.exe"
+      - "wvspbind"
+      - "wvspbind.exe"
+      - "wvsppbind"
+      - "wvsppbind.exe"

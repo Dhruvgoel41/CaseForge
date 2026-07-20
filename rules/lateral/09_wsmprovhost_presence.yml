@@ -1,0 +1,27 @@
+# SOURCE: Custom — wsmprovhost.exe presence detection
+# CONTEXT: wsmprovhost.exe is the WinRM (Windows Remote Management) provider
+# host. When a remote user connects via WinRM/PowerShell Remoting/evil-winrm,
+# wsmprovhost.exe runs on the target machine as the execution host for all
+# remote commands. Its presence in process creation events indicates active
+# WinRM remote administration sessions. Multiple instances indicate repeated
+# or sustained remote access sessions.
+# This rule catches the process itself appearing, not just as a parent.
+# FALSE POSITIVE: Legitimate IT remote management via PowerShell Remoting.
+title: WinRM Provider Host (wsmprovhost.exe) Active - Remote Administration Session
+event_id: "4688"
+event_ids: ["4688", "1"]
+description: >
+  wsmprovhost.exe (Windows Remote Management Provider Host) was observed as
+  a running process. This confirms an active WinRM/PowerShell Remoting
+  session was established to this machine from a remote source. Attackers
+  use WinRM for interactive remote control and lateral movement.
+  The source IP in the associated logon event identifies the connecting host.
+severity: high
+confidence: 0.80
+technique: T1021.006
+mitre: Lateral Movement
+conditions:
+  - field: Image
+    contains_any:
+      - "\\wsmprovhost.exe"
+      - "wsmprovhost"
